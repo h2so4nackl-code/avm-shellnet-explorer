@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0d141b" />
+    <title>AVM Shellnet Explorer</title>
+    <meta
+      name="description"
+      content="Explore finalized AVM accounts and events on Acki Nacki Shellnet."
+    />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header class="header">
+      <a class="brand" href="#/accounts"
+        ><span class="brand-mark">AVM</span><span>Shellnet Explorer</span></a
+      >
+      <div class="header-right">
+        <span class="network-pill"><span></span>Shellnet</span
+        ><a
+          href="https://github.com/gosh-sh/avm-sdk/blob/6adc85f1ff3764e5735e14426f5ffd2b21a8deb2/docs/network.md#shellnet"
+          target="_blank"
+          rel="noreferrer"
+          >SDK guide</a
+        >
+      </div>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">ACKI NACKI · AVM</p>
+          <h1>Network activity</h1>
+          <p class="intro-copy">
+            Finalized accounts and events from the Shellnet Block Manager.
+          </p>
+        </div>
+        <button id="refresh" class="button secondary">Refresh data</button>
+      </section>
+      <form id="search" class="search">
+        <span class="search-icon" aria-hidden="true">⌕</span
+        ><label class="sr-only" for="address"
+          >Account ID or dapp_id:account_id</label
+        ><input
+          id="address"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Search an account ID or dapp_id:account_id"
+        /><button class="button" type="submit">Explore account</button>
+      </form>
+      <p id="search-error" class="error-text" role="alert"></p>
+      <div id="error" class="error-banner" role="alert" hidden></div>
+      <div id="overview"></div>
+      <div class="section-head">
+        <nav aria-label="Explorer views">
+          <a id="accounts-tab" href="#/accounts">Accounts</a
+          ><a id="events-tab" href="#/events">Events</a>
+        </nav>
+        <span id="freshness" class="muted">Connecting to Block Manager…</span>
+      </div>
+      <section id="content" aria-live="polite"></section>
+      <footer>
+        <span>Public test network · SDK 0.6.7 account layout</span
+        ><span
+          >Discovery covers returned events and known system accounts.
+          <button id="about" class="text-button">Data coverage</button></span
+        >
+      </footer>
+    </main>
+    <dialog id="coverage">
+      <div class="dialog-head">
+        <h2>About the data</h2>
+        <button class="button secondary" id="close-coverage">Close</button>
+      </div>
+      <p>
+        Events are read from finalized blocks served by
+        <a
+          href="https://shellnet.ackinacki.org/graphql"
+          target="_blank"
+          rel="noreferrer"
+          >Shellnet’s Block Manager</a
+        >. Account state is fetched separately and may reflect a newer finalized
+        block.
+      </p>
+      <p>
+        The accounts view combines addresses discovered in loaded events with
+        the two SDK-documented minters and two labeled demo accounts. It is a
+        partial view of Shellnet. Use “Load earlier events” to extend discovery.
+      </p>
+      <p>
+        Paging can miss events indexed late below a cursor already passed.
+        Refresh starts again at the newest page. An empty page or missing
+        account reflects the current response from this Block Manager.
+      </p>
+      <p>
+        Account bytes are decoded by the Rust WebAssembly core. It checks the
+        layout and BLAKE3 data hash. This verifies consistency of the returned
+        bytes. Network finality and completeness rely on the Block Manager.
+      </p>
+      <p>
+        Balances use the exact raw integer units returned by the network. SHELL
+        and NACKL labels refer to test-network ECC IDs 2 and 1. Contract labels
+        describe documented or observed behavior.
+      </p>
+    </dialog>
+  </body>
+</html>

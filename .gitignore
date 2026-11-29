@@ -1,0 +1,6 @@
+/rust/target/
+/build/
+/dist/
+/node_modules/
+*.log
+/.openai/
