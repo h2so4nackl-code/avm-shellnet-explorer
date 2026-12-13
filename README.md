@@ -1,6 +1,6 @@
 # AVM Shellnet Explorer
 
-A read-only explorer for finalized AVM accounts and events served by the Acki Nacki Shellnet Block Manager. Version 0.1.0 targets the SDK 0.6.7 account readback format.
+A read-only explorer for finalized AVM accounts and events served by the Acki Nacki Shellnet Block Manager. Version 1.21.0 targets the SDK 0.6.7 account readback format.
 
 ## Features
 
@@ -12,6 +12,23 @@ A read-only explorer for finalized AVM accounts and events served by the Acki Na
 - Surface failed upstream reads and malformed payloads explicitly.
 
 The labeled starting accounts include the SDK-documented SHELL and NACKL minters, the published Build Attestations demo and an account whose wallet.setup event was observed during development. An event-derived label describes observed behavior. It does not authenticate the contract's publisher or source code.
+
+## Export a local snapshot
+
+From the Events tab or an individual account page, choose **Export JSON
+snapshot**. The download contains the loaded events (the text filter only
+changes the screen), block and transaction IDs, and, for an account page,
+the returned state with exact balance strings and its separate read time.
+No additional request is sent when exporting. The exporter refuses more
+than 1,000 loaded events or 4 MiB of JSON instead of silently truncating.
+
+The snapshot records how many pages were loaded, whether the source
+reported older pages, and whether the latest page request failed. It
+distinguishes a successful empty read from missing/failed evidence.
+The account's BLAKE3 check is about the bytes returned by Block Manager.
+The exported JSON cannot authenticate its own provenance, establish
+consensus finality, prove inclusion or completeness, or show that the
+account state and events share a single block.
 
 ## Architecture
 

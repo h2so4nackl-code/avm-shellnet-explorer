@@ -161,6 +161,7 @@ fn respond(request: Request) {
         let (file, kind) = match path {
             "/" => ("index.html", "text/html"),
             "/app.js" => ("app.js", "text/javascript"),
+            "/snapshot.js" => ("snapshot.js", "text/javascript"),
             "/style.css" => ("style.css", "text/css"),
             "/decoder.wasm" => ("decoder.wasm", "application/wasm"),
             _ => ("", "text/plain"),

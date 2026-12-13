@@ -234,6 +234,13 @@ input::placeholder {
   margin-bottom: 21px;
   gap: 15px;
 }
+#export-snapshot {
+  padding: 7px 10px;
+  margin-bottom: 8px;
+}
+#snapshot-feedback:empty {
+  display: none;
+}
 nav {
   display: flex;
   gap: 30px;
@@ -688,6 +695,7 @@ dialog a {
   }
   .section-head {
     align-items: flex-start;
+    flex-wrap: wrap;
   }
   .section-head .muted {
     font-size: 11px;

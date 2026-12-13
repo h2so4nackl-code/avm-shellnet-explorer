@@ -39,6 +39,10 @@ const assets = {
       .readFileSync("web/app.js", "utf8")
       .replace("__SEEDS__", JSON.stringify(SEEDS)),
   },
+  "/snapshot.js": {
+    type: "text/javascript; charset=utf-8",
+    body: fs.readFileSync("web/snapshot.js", "utf8"),
+  },
   "/decoder.wasm": {
     type: "application/wasm",
     body: wasm.toString("base64"),

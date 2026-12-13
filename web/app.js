@@ -1,3 +1,5 @@
+import { makeSnapshot } from "./snapshot.js";
+
 const $ = (selector) => document.querySelector(selector);
 const seeds = __SEEDS__;
 const contexts = new Map();
@@ -39,6 +41,7 @@ const context = (address) => {
   if (!contexts.has(address))
     contexts.set(address, {
       events: [],
+      pagesLoaded: 0,
       loading: false,
       loaded: false,
       hasPrevious: false,
@@ -192,6 +195,8 @@ async function loadEvents(address = "", older = false) {
     if (older && c.cursor) params.set("before", c.cursor);
     const response = await request("/api/events?" + params);
     const incoming = response.edges.map((edge) => edge.node);
+    if (address && incoming.some((event) => event.src_dapp_id + ":" + event.src_account !== address))
+      throw new Error("Block Manager returned an event outside the requested full address.");
     for (let i = 1; i < incoming.length; i++)
       if (incoming[i].chain_order <= incoming[i - 1].chain_order)
         throw new Error("Event page is out of chain order.");
@@ -208,6 +213,7 @@ async function loadEvents(address = "", older = false) {
     c.hasPrevious = response.pageInfo.hasPreviousPage;
     c.cursor = response.pageInfo.startCursor;
     c.fetchedAt = response.fetched_at;
+    c.pagesLoaded = older ? c.pagesLoaded + 1 : 1;
     c.loaded = true;
     discover(c.events);
     if (!address) loadAccounts();
@@ -546,6 +552,10 @@ function render() {
       ? "Read " + date(c.fetchedAt)
       : "Waiting for first read";
   $("#refresh").disabled = c.loading;
+  const exportControl = $("#export-snapshot");
+  const account = activeView === "account" ? accounts.get(activeAddress) : null;
+  exportControl.hidden = !["account", "events"].includes(activeView);
+  exportControl.disabled = c.loading || !!account?.loading || (!c.loaded && !account?.data);
   $("#error").hidden = !c.error;
   $("#error").textContent = c.error || "";
   if (activeView === "account") $("#content").innerHTML = detail();
@@ -603,6 +613,7 @@ function render() {
 async function route() {
   const hash = location.hash.slice(1) || "/accounts";
   nameFilter = "";
+  $("#snapshot-feedback").textContent = "";
   $("#search-error").textContent = "";
   if (hash.startsWith("/account/")) {
     try {
@@ -642,6 +653,26 @@ $("#refresh").addEventListener("click", () => {
   loadEvents(address);
   if (address) loadAccount(address, true);
   else loadAccounts(true);
+});
+$("#export-snapshot").addEventListener("click", () => {
+  const feedback = $("#snapshot-feedback");
+  try {
+    const address = activeView === "account" ? activeAddress : null;
+    const json = makeSnapshot({ address, account: accounts.get(address), context: currentContext() });
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = address === null ? "shellnet-events-snapshot.json" :
+      "shellnet-account-" + address.slice(0, 8) + "-" + address.slice(65, 73) + ".json";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    feedback.textContent = "Exported a local snapshot of loaded data. This file is not a chain proof.";
+  } catch (error) {
+    feedback.textContent = error.message;
+  }
 });
 $("#about").addEventListener("click", () => $("#coverage").showModal());
 $("#close-coverage").addEventListener("click", () => $("#coverage").close());

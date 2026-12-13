@@ -3,4 +3,8 @@ import { readFile } from "node:fs/promises";
 const source = await readFile(new URL("../dist/server/index.js", import.meta.url), "utf8");
 const module = await import("data:text/javascript;base64," + Buffer.from(source).toString("base64"));
 assert.equal(typeof module.default?.fetch, "function");
+const response = await module.default.fetch(new Request("https://explorer.test/snapshot.js"));
+assert.equal(response.status, 200);
+assert.match(response.headers.get("content-type"), /javascript/);
+assert.match(await response.text(), /export function makeSnapshot/);
 console.log("Artifact exports a valid Worker fetch handler");
