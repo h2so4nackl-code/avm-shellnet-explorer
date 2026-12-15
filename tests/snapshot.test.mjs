@@ -49,3 +49,53 @@ test("cross-DApp events, missing hash, loading and size caps fail closed", () =>
   assert.throws(() => take({ context: { ...context, events: Array(maxEvents+1).fill(event) } }), /1,000/);
   assert.throws(() => take({ context: { ...context, events: [{...event, fields: ["y".repeat(4*1024*1024)]}] } }), /4 MiB/);
 });
+
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+function runCompare(before, after) {
+  const dir = mkdtempSync(join(tmpdir(), "explorer-compare-"));
+  try {
+    const a = join(dir, "a.json"), b = join(dir, "b.json");
+    writeFileSync(a, JSON.stringify(before));
+    writeFileSync(b, JSON.stringify(after));
+    const cli = fileURLToPath(new URL("../scripts/compare-snapshots.mjs", import.meta.url));
+    return spawnSync(process.execPath, [cli, a, b], { encoding: "utf8" });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test("offline comparison keeps exact currency deltas and scoped event differences", () => {
+  const before = take(), after = take();
+  after.account.state.balances[2] = "1";
+  after.account.state.balances[3] = "0";
+  after.event_view.events = [{ ...event, chain_order: "2" }];
+  const a = runCompare(before, after), b = runCompare(before, after);
+  assert.equal(a.status, 0, a.stderr);
+  assert.equal(a.stdout, b.stdout);
+  const report = JSON.parse(a.stdout);
+  assert.equal(report.account_balance_changes[0].delta_raw, "-340282366920938463463374607431768211454");
+  assert.equal(report.account_balance_changes[1].delta_raw, null);
+  assert.deepEqual(report.event_view_differences.not_visible_in_current_view, [address + "/1"]);
+  assert.deepEqual(report.event_view_differences.newly_visible, [address + "/2"]);
+});
+
+test("incomplete or failed reads never masquerade as disappearance", () => {
+  const before = take(), after = take({ context: { ...context, error: "retry failed" } });
+  after.account = {status: "read_failed", state: null};
+  const out = runCompare(before, after);
+  assert.equal(out.status, 0, out.stderr);
+  const report = JSON.parse(out.stdout);
+  assert.equal(report.event_view_differences, null);
+  assert.equal(report.account_balance_changes, null);
+});
+
+test("comparator rejects mismatched scope, duplicate rows and reversed timestamps", () => {
+  assert.equal(runCompare(take(), take({address: null})).status, 2);
+  assert.equal(runCompare(take(), take({context: {...context, events: [event, event]}})).status, 2);
+  assert.equal(runCompare(take(), take({now: new Date("2020-01-01T00:00:00Z")})).status, 2);
+});

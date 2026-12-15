@@ -1,6 +1,6 @@
 # AVM Shellnet Explorer
 
-A read-only explorer for finalized AVM accounts and events served by the Acki Nacki Shellnet Block Manager. Version 1.21.0 targets the SDK 0.6.7 account readback format.
+A read-only explorer for finalized AVM accounts and events served by the Acki Nacki Shellnet Block Manager. Version 3.0.0 targets the SDK 0.6.7 account readback format.
 
 ## Features
 
@@ -74,3 +74,16 @@ Balances are raw network integer units. Labels SHELL and NACKL refer to the test
 ## Hosted edition
 
 The owner-private hosted edition is at https://avm-shellnet-explorer.h2so4nackl.chatgpt.site. Visiting it requires the owner's ChatGPT sign-in. This repository contains the source and local build instructions. Hosting-specific Site identity is kept outside the public repository.
+
+### Compare two saved snapshots offline
+
+    node scripts/compare-snapshots.mjs before.json after.json
+
+v3.0.0 compares two Explorer exports with the same full address or the same
+network-event scope. It reports exact raw balance differences and compares only
+the event rows visible in each successful view. A partial view may omit earlier
+rows: `not_visible_in_current_view` never means an on-chain deletion. A failed
+latest event attempt suppresses the event comparison rather than treating stale
+or missing rows as changes. When an account read failed, no balance delta is
+inferred. The comparison makes no RPC calls and keeps the v1 export schema
+compatible with previously downloaded snapshots.
