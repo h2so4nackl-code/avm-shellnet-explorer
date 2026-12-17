@@ -99,3 +99,12 @@ test("comparator rejects mismatched scope, duplicate rows and reversed timestamp
   assert.equal(runCompare(take(), take({context: {...context, events: [event, event]}})).status, 2);
   assert.equal(runCompare(take(), take({now: new Date("2020-01-01T00:00:00Z")})).status, 2);
 });
+
+
+test("offline comparison rejects ambiguous and normalized-away timestamps", () => {
+  for (const exported_at of ["2026-02-30T00:00:00.000Z", "12/13/2026", "2026-12-13T21:15:00Z"]) {
+    const report = runCompare(take(), { ...take(), exported_at });
+    assert.equal(report.status, 2);
+    assert.match(report.stderr, /noncanonical export time/);
+  }
+});

@@ -1,4 +1,4 @@
-export const version = "3.0.0";
+export const version = "5.0.0";
 export const maxEvents = 1000;
 const maxBytes = 4 * 1024 * 1024;
 const fullAddress = /^[0-9a-f]{64}:[0-9a-f]{64}$/;

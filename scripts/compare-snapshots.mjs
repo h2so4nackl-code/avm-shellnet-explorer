@@ -35,8 +35,9 @@ function inspect(snapshot) {
   assert((address === null && snapshot.scope === "loaded_network_events" && snapshot.account === null) ||
     (typeof address === "string" && /^[a-f0-9]{64}:[a-f0-9]{64}$/.test(address) &&
       snapshot.scope === "requested_account"), "Invalid snapshot scope.");
-  assert(typeof snapshot.exported_at === "string" &&
-    Number.isFinite(Date.parse(snapshot.exported_at)), "Invalid export time.");
+  const exportedAt = Date.parse(snapshot.exported_at);
+  assert(typeof snapshot.exported_at === "string" && Number.isFinite(exportedAt) &&
+    new Date(exportedAt).toISOString() === snapshot.exported_at, "Invalid or noncanonical export time.");
 
   const view = snapshot.event_view;
   const statuses = ["observed", "read_failed", "not_read"];
